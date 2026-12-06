@@ -1,0 +1,2 @@
+foreign-arch libmp3lame/i386/Makefile\.in configure makes libmp3lame/i386/Makefile on every host. Make enters the directory, which builds nothing for arm64.
+foreign-arch libmp3lame/i386/nasm\.h libmp3lame/i386/Makefile lists it as a header its all target needs. Nothing includes it.

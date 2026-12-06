@@ -1,0 +1,51 @@
+Description: Pass UTF-8 text to the current ID3 tag API
+ The frontend passes UTF-8 text to UCS-2 functions that lame.h no longer
+ declares, and uses a UTF-16 pointer for both encodings. This fails to
+ compile on PIE. Use the matching UTF-8 functions and split FRAME=value
+ before setting a tag.
+Author: The Blueberry Pie OS Authors
+Forwarded: not-needed
+Last-Update: 2026-12-05
+---
+--- a/frontend/parse.c
++++ b/frontend/parse.c
+@@ -20,6 +20,8 @@
+  * Boston, MA 02111-1307, USA.
+  */
+
++/* Modified 2026-11-26, 2026-11-27, 2026-12-05: Use the UTF-8 ID3 tag API (LGPL-2.0 section 2(b)). */
++
+ /* $Id$ */
+
+ #ifdef HAVE_CONFIG_H
+@@ -403,7 +405,7 @@
+
+ #ifdef ID3TAGS_EXTENDED
+ static int
+-set_id3v2tag(lame_global_flags* gfp, TextEncoding enc, int type, unsigned short const* str)
++set_id3v2tag(lame_global_flags* gfp, TextEncoding enc, int type, void const* str)
+ {
+     switch (enc)
+     {
+@@ -414,10 +416,19 @@
+                 case 't': return id3tag_set_textinfo_utf8(gfp, "TIT2", str);
+                 case 'l': return id3tag_set_textinfo_utf8(gfp, "TALB", str);
+                 case 'g': return id3tag_set_textinfo_utf8(gfp, "TCON", str);
+-                case 'c': return id3tag_set_comment_ucs2(gfp, 0, 0, str);
++                case 'c': return id3tag_set_comment_utf8(gfp, 0, 0, str);
+                 case 'n': return id3tag_set_textinfo_utf8(gfp, "TRCK", str);
+                 case 'y': return id3tag_set_textinfo_utf8(gfp, "TYER", str);
+-                case 'v': return id3tag_set_fieldvalue_ucs2(gfp, str);
++                case 'v': {
++                    char const* text = str;
++                    char id[5];
++                    if (text == 0) return -1;
++                    if (*text == 0) return 0;
++                    if (strlen(text) < 5 || text[4] != '=') return -1;
++                    memcpy(id, text, 4);
++                    id[4] = 0;
++                    return id3tag_set_textinfo_utf8(gfp, id, text + 5);
++                }
+             }
+             ;;
+         case TENC_UTF16:

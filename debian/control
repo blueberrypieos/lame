@@ -1,51 +1,33 @@
 Source: lame
-Section: sound
+Section: community/libs
 Priority: optional
-Maintainer: Rogério Brito <rbrito@users.sf.net>
-Bugs: mailto:lame-dev@lists.sourceforge.net
-Homepage: http://lame.sourceforge.net/
-Build-Depends: debhelper (>= 7.0.50~),
-	       libncurses5-dev,
-	       nasm [any-i386],
-	       libsndfile1-dev,
-	       autotools-dev
-Standards-Version: 3.9.1
+Maintainer: Maxwell <maxwell@blueberrypieos.com>
+Build-Depends: pietoolchain-host (>= 0.3.3), pietoolchain-sdk (>= 0.3.1),
+ pkgconf:native
+Standards-Version: 4.7.4
+Homepage: https://lame.sourceforge.io/
+Vcs-Git: https://github.com/blueberrypieos/lame.git -b blueberry-pie-os/latest
+Vcs-Browser: https://github.com/blueberrypieos/lame
+Rules-Requires-Root: no
 
-Package: lame
-Architecture: any
-Depends: ${shlibs:Depends}, ${misc:Depends}
-Description: open source MP3 encoder
- Lame is a program which can be used to create compressed
- audio files. (Lame aint MP3 encoder). These audio files
- can be played back by popular mp3 players such as mpg123.
- To read from stdin, use "-" for <infile>. To write to
- stdout, use a "-" for <outfile>.
- .
- This package contains the frontend encoder binary.
-
-Package: libmp3lame0
-Architecture: any
-Section: libs
-Depends: ${shlibs:Depends}, ${misc:Depends}
-Description: shared libraries for MP3 encoding
- Lame is a program which can be used to create compressed
- audio files. (Lame aint MP3 encoder). These audio files
- can be played back by popular mp3 players such as mpg123.
- To read from stdin, use "-" for <infile>. To write to
- stdout, use a "-" for <outfile>.
- .
- This package contains the dynamic library.
+Package: libmp3lame
+Architecture: darwin-arm64
+Depends: libsystem (>= 1356-3), libsystem-m (>= 0.8.8-8)
+Description: LAME MP3 encoding library
+ Shared MPEG audio layer III encoder, built without the optional decoder.
 
 Package: libmp3lame-dev
-Architecture: any
-Section: libdevel
-Depends: libmp3lame0 (= ${binary:Version}), ${misc:Depends}
-Description: development files for lame
- Lame is a program which can be used to create compressed
- audio files. (Lame aint MP3 encoder). These audio files
- can be played back by popular mp3 players such as mpg123.
- To read from stdin, use "-" for <infile>. To write to
- stdout, use a "-" for <outfile>.
- .
- This package contains the static library and header files
- for development with lame.
+Section: community/libdevel
+Architecture: darwin-arm64
+Depends: libmp3lame (= ${binary:Version})
+Description: LAME MP3 encoder development files
+ Upstream lame/lame.h, lame.pc and link-time library files.
+
+Package: lame
+Section: community/sound
+Architecture: darwin-arm64
+Depends: libiconv (>= 115.120.2+ds2-2), libmp3lame (= ${binary:Version}),
+ libsystem (>= 1356-3), libsystem-m (>= 0.8.8-8)
+Description: LAME command-line MP3 encoder
+ Encode WAV, AIFF and raw PCM audio as MP3. MP3 input and --decode
+ are unavailable because the optional mpg123 decoder is disabled.

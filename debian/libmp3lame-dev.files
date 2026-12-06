@@ -1,0 +1,4 @@
+usr/include/lame/lame.h
+usr/lib/libmp3lame.dylib
+usr/lib/libmp3lame.a
+usr/lib/pkgconfig/lame.pc
